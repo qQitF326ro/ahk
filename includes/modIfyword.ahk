@@ -84,7 +84,7 @@ RButton::
     Click()
     MouseGetPos(&mx, &my)
     Sleep(-1)
-    Click("800, 86")
+    Click("802, 85")
     Sleep(-1)
     Click(mx, my, 0)
     Sleep(20)

@@ -61,12 +61,13 @@ Esc:: {
     Send "^{F2}"
 
     ; 5. 激活 Chrome，切到地址栏并打开链接
-    if WinExist("Google Chrome ahk_exe chrome.exe") {
-        WinActivate "- Google Chrome ahk_exe chrome.exe"
-        if WinWaitActive("- Google Chrome ahk_exe chrome.exe", , 2) {
-            Sleep 50
+    Title := "ahk_group browser"
+    if WinExist(Title) {
+        WinActivate(Title)
+        if WinWaitActive(Title, , 2) {
+            Sleep 100
             Send "^l"
-            Sleep 50
+            Sleep 100
             Send "^v"
             Sleep 150
             Send "{enter}"

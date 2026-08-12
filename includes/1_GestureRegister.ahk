@@ -6,15 +6,17 @@
 ; 支持左(L) / 右(R) / 上(U) / 下(D) 四个方向及组合轨迹（如 L、LR、LU、LDR）
 ;============================================================
 
-Gesture.Register("Explorer", "U", (*) => Send("!{Left}"))    ; 向上选
-Gesture.Register("Explorer", "D", (*) => Send("!{Right}"))   ; 向下选
+Gesture.Register("Explorer", "U", (*) => Send("+{home}"))    ; 向上选
+Gesture.Register("Explorer", "D", (*) => Send("+{end}"))   ; 向下选
 Gesture.Register("Chrome", "U", (*) => Send("^+T"))
-Gesture.Register("Chrome", "LD", (*) => Send("^w"))
+Gesture.Register("Chrome", "D", (*) => Send("^w"))
+Gesture.Register("Chrome", "L", (*) => Send("^{PgUp}"))
+Gesture.Register("Chrome", "R", (*) => Send("^{PgDn}"))
 ; 多命令示例：LU 轨迹依次执行两个动作（动作数组写法）
-Gesture.Register("Chrome", "D", [
-    () => WinMinimize("A"),
-    () => WinActivate("ahk_class EmEditorMainFrame3")
-])
+;Gesture.Register("Chrome", "D", [
+;    () => WinMinimize("A"),
+;    () => WinActivate("ahk_class EmEditorMainFrame3")
+;])
 Gesture.Register("U", (*) => WinMaximize("A"))      ; 窗口最大化
 Gesture.Register("D", (*) => WinMinimize("A"))       ; 窗口最小化
 Gesture.Register("UD", (*) => WinRestore("A"))

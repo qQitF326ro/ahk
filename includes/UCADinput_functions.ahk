@@ -2,6 +2,7 @@
     global Proxy1, Proxy2, Proxy3, Proxy4, Proxy5, UCADtitleTemp
     KeyWait("LWin")
     KeyWait("Alt")
+    KeyWait("Space")
     Thread("NoTimers", true)
     clash()
     UCADinputID := WinExist("UCAD-Lekkerland ahk_exe UCADinput.exe")
@@ -112,6 +113,7 @@ ExecuteFillLogic(Mode) {
     Thread("NoTimers", true)
     Thread("Priority", 114514)
     KeyWait "Alt"
+    KeyWait("Space")
     BlockInput("Send")
     if (Mode = 1) {
         Static7_input(1)
