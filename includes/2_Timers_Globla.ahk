@@ -816,7 +816,7 @@ CreateClipboardUi() {
     clipboardGui.BackColor := "3C3C3C"
 
     clipboardGui.SetFont("s10 bold cFFFFFF", "Microsoft YaHei UI")
-    clipboardGui.Add("Text", "x16 y12 w588 h22 Center", "剪贴板已更新")
+    title := clipboardGui.Add("Text", "x16 y12 w588 h22 Center", "剪贴板已更新")
 
     clipboardGui.SetFont("s11 cFCFFE0", "Microsoft YaHei UI")
     body := clipboardGui.Add(
@@ -826,28 +826,116 @@ CreateClipboardUi() {
     )
 
     clipboardGui.SetFont("s9 c9FAFAF", "Microsoft YaHei UI")
-    clipboardGui.Add("Text", "x16 y132 w588 h18 Center", "3 秒后自动隐藏")
+    foot := clipboardGui.Add("Text", "x16 y132 w588 h18 Center", "3 秒后自动隐藏")
 
-    return { Gui: clipboardGui, Body: body }
+    return { Gui: clipboardGui, Title: title, Body: body, Foot: foot }
+}
+
+; 沿用原脚本的 220 字符截断与「内容已截断」提示。
+BuildPreview(text) {
+    static MaxPreviewChars := 220
+    originalLength := StrLen(text)
+    return originalLength > MaxPreviewChars
+        ? SubStr(text, 1, MaxPreviewChars) "`n…（内容已截断）"
+        : text
+}
+
+; 把一行文本折算成「半角单位」：CJK / 全角算 2，其余算 1，控制字符忽略。
+VisualUnits(s) {
+    units := 0
+    for ch in StrSplit(s) {
+        code := Ord(ch)
+        if (code < 32)
+            continue
+        units += (code > 0x2E80) ? 2 : 1
+    }
+    return units
+}
+
+; 按内容计算窗口 / 控件尺寸：短文本收缩，长文本封顶 620x170。
+CalcLayout(preview) {
+    ; 最大尺寸沿用原脚本 620x170；左右边距 16 → 内容宽 588。
+    static MaxWinW := 620, PadX := 16, MinWinW := 260
+    static MaxContentW := 588   ; 620 - 2*16
+    static MinContentW := 228   ; 260 - 2*16
+    static TopPad := 12, TitleH := 22, Gap1 := 8, Gap2 := 8, FootH := 18, BottomPad := 20
+    static MinBodyH := 24, MaxBodyH := 82, LineH := 20
+    static UnitsPerLine := 64, MaxLines := 4
+    static UnitPx := 9, InnerPad := 24
+
+    lines := 0, maxUnits := 0
+    for logicalLine in StrSplit(preview, "`n") {
+        u := VisualUnits(logicalLine)
+        maxUnits := Max(maxUnits, u)
+        lines += Max(1, Ceil(u / UnitsPerLine))
+        if (lines >= MaxLines) {
+            lines := MaxLines
+            maxUnits := Max(maxUnits, UnitsPerLine)
+            break
+        }
+    }
+    lines := Max(1, lines)
+
+    contentW := Min(MaxContentW, Max(MinContentW, maxUnits * UnitPx + InnerPad))
+    bodyH := Min(MaxBodyH, MinBodyH + (lines - 1) * LineH)
+    winW := contentW + 2 * PadX
+    winH := TopPad + TitleH + Gap1 + bodyH + Gap2 + FootH + BottomPad
+
+    return {
+        W: winW,
+        H: winH,
+        PadX: PadX,
+        TitleY: TopPad,
+        TitleH: TitleH,
+        BodyY: TopPad + TitleH + Gap1,
+        BodyH: bodyH,
+        FootY: TopPad + TitleH + Gap1 + bodyH + Gap2,
+        FootH: FootH,
+        ContentW: contentW
+    }
+}
+
+ApplyLayout(layout, preview) {
+    global ClipboardUi
+    ClipboardUi.Body.Value := preview
+    ClipboardUi.Title.Move(layout.PadX, layout.TitleY, layout.ContentW, layout.TitleH)
+    ClipboardUi.Body.Move(layout.PadX, layout.BodyY, layout.ContentW, layout.BodyH)
+    ClipboardUi.Foot.Move(layout.PadX, layout.FootY, layout.ContentW, layout.FootH)
+}
+
+; 关键修复：Gui.Show 的 NoActivate 不会提升 z-order，本窗口虽仍是 topmost，
+; 却可能排在后来出现的其它置顶窗口之下。显式提到 HWND_TOPMOST 组最前。
+BringToFront(hwnd) {
+    static HWND_TOPMOST := -1
+    static FLAGS := 0x0013   ; SWP_NOSIZE(1) | SWP_NOMOVE(2) | SWP_NOACTIVATE(0x10)
+    return DllCall(
+        "SetWindowPos",
+        "Ptr", hwnd,
+        "Ptr", HWND_TOPMOST,
+        "Int", 0, "Int", 0, "Int", 0, "Int", 0,
+        "UInt", FLAGS,
+        "Int"
+    )
 }
 
 ShowClipboardTip(text) {
     global ClipboardUi
-    static GuiWidth := 620, GuiHeight := 170, BottomOffset := 81
-    static MaxPreviewChars := 220
+    static BottomOffset := 81
 
-    originalLength := StrLen(text)
-    preview := originalLength > MaxPreviewChars
-        ? SubStr(text, 1, MaxPreviewChars) "`n…（内容已截断）" : text
+    preview := BuildPreview(text)
+    layout := CalcLayout(preview)
+    ApplyLayout(layout, preview)
 
-    ClipboardUi.Body.Value := preview
-
-    ; Gui.Show 的坐标是左上角。让窗口底边位于屏幕底部上方 200 px。
-    x := Max(0, Round((A_ScreenWidth - GuiWidth) / 2))
-    y := Max(0, A_ScreenHeight - GuiHeight - BottomOffset)
+    ; Gui.Show 的坐标是左上角；让窗口底边位于屏幕底部上方 81 px。
+    x := Max(0, Round((A_ScreenWidth - layout.W) / 2))
+    y := Max(0, A_ScreenHeight - layout.H - BottomOffset)
     ClipboardUi.Gui.Show(
-        "x" x " y" y " w" GuiWidth " h" GuiHeight " NoActivate"
+        "x" x " y" y " w" layout.W " h" layout.H " NoActivate"
     )
+
+    ; 无条件重新置顶：不激活、不改变位置与尺寸。
+    BringToFront(ClipboardUi.Gui.Hwnd)
+
     WinSetTransparent(255, "ahk_id " ClipboardUi.Gui.Hwnd)
 
     ; 每次显示都重置计时器；新的剪贴板内容会延长显示时间。
