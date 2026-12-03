@@ -58,7 +58,7 @@ XButton2:: Send("^z")
         Send "^w"
     }
 }
-!q:: LevelsSampleAtCursor(322, 180)
+!q:: LevelsSampleAtCursor(330, 180)
 ; !q:: LevelsSampleAtCursor(330, 156)
 !w:: LevelsSampleAtCursor(390, 180)
 ; !w:: LevelsSampleAtCursor(380, 156)

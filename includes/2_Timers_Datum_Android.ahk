@@ -2,13 +2,23 @@
     static WindowStats := Map()
     static IsWarningShowing := false
     global g_pidNoWinCount
-    ; 1. 进程不存在 -> 清空状态
     if !ProcessExist("Datum_Android.exe") {
         WindowStats := Map()
         return
     }
-    ClassNN := "WindowsForms10.SysListView32.app.0.33c0d9d4"
     DetectHiddenWindows(1)
+    Try {
+        ClassName := WinGetClass("登录用户 ahk_exe Datum_Android.exe")
+    } Catch {
+        Exit
+    }
+    If (ClassName = "WindowsForms10.SysListView32.app.0.30495d1_r8_ad14") {
+        ClassNN := "WindowsForms10.SysListView32.app.0.30495d1_r8_ad14"
+    }
+    if (ClassName = "WindowsForms10.Window.8.app.0.33c0d9d") {
+        ClassNN := "WindowsForms10.SysListView32.app.0.33c0d9d4"
+    }
+    
     aIDList := WinGetList("登录用户 ahk_exe Datum_Android.exe")
     for this_hwnd in aIDList {
         if !WindowStats.Has(this_hwnd)
@@ -127,18 +137,20 @@ ShowWarning(targetHwnd, &IsWarningShowing) {
         , "有数据完成但未提交`n`n尝试手动提交数据。")
     MyGui.Title := "点通机器人信息提示"
     MyGui.Show("xCenter y100 NoActivate")
-    ;    if !KeyWait("Ctrl", "D T6") {
-    ;        MyGui.Destroy()
-    ;        IsWarningShowing := false
-    ;        return
-    ;    }
     if WinExist("ahk_id " targetHwnd) {
         ; WinActivate("ahk_id " targetHwnd)
-        ClassNN := "WindowsForms10.SysListView32.app.0.33c0d9d4"
-        SetControlDelay 0
+        DetectHiddenWindows(1)
+        ClassName := WinGetTitle("登录用户 ahk_exe Datum_Android.exe")
+        If (ClassName = "WindowsForms10.SysListView32.app.0.30495d1_r8_ad14") {
+            ClassNN := "WindowsForms10.SysListView32.app.0.30495d1_r8_ad14"
+        }
+        if (ClassName = "WindowsForms10.Window.8.app.0.33c0d9d") {
+            ClassNN := "WindowsForms10.SysListView32.app.0.33c0d9d4"
+        }
+        SetControlDelay 10
         ControlClick ClassNN, "ahk_id " targetHwnd, , "Right", , "X10 Y30"
         Sleep(50)
-        NewWindow := WinWait("ahk_class WindowsForms10.Window.808.app.0.33c0d9d", , 2)
+        NewWindow := WinWait(ClassNN, , 2)
         If (NewWindow != 0) {
             Sleep(75)
             ControlClick

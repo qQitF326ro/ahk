@@ -20,17 +20,17 @@ SLEEP_EDIT := 100
 } else {
 exit
 }
-;full_command_line := DllCall("GetCommandLine", "str")
-;if not (A_IsAdmin or RegExMatch(full_command_line, " /restart(?!\S)")) {
-;    try
-;    {
-;        if A_IsCompiled
-;            Run '*RunAs "' A_ScriptFullPath '" /restart'
-;        else
-;            Run '*RunAs "' A_AhkPath '" /restart "' A_ScriptFullPath '"'
-;    }
-;    ExitApp
-;}
+full_command_line := DllCall("GetCommandLine", "str")
+if not (A_IsAdmin or RegExMatch(full_command_line, " /restart(?!\S)")) {
+    try
+    {
+        if A_IsCompiled
+            Run '*RunAs "' A_ScriptFullPath '" /restart'
+        else
+            Run '*RunAs "' A_AhkPath '" /restart "' A_ScriptFullPath '"'
+    }
+    ExitApp
+}
 global InputDate := ""
 global Counter := 1
 global PageOffset := 0  ; 初始偏移量默认为 0

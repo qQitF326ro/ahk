@@ -33,7 +33,7 @@ CapsLock:: {
                 WinActivate(typeWindow1)
                 if WinActive(typeWindow1) {
                     Sleep(300)
-                    Click("110, 100")
+                    Click("115, 72")
                     break
                 }
             }
@@ -41,7 +41,7 @@ CapsLock:: {
         if WinExist(typeWindow1) {
             WinActivate(typeWindow1)
             Sleep(300)
-            Click("110, 100")
+            Click("115, 72")
             break
         }
         if (A_TickCount - StartTime > 5000) {
