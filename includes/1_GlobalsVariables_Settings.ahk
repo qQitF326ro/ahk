@@ -61,15 +61,10 @@ EmEditorPath := "D:\program\EmEditor\EmEditor.exe"
 EverythingPath := "C:\Program Files\Everything\Everything.exe"
 psExe := "C:\Program Files\Adobe\Photoshop CC\Photoshop.exe"
 psExe := "C:\Program Files\Adobe\Adobe Photoshop 2020\Photoshop.exe"
+psExe := "D:\Program Files\Adobe\Adobe Photoshop 2022\Photoshop.exe"
 QRResearchFilePath := "D:\program\QR_Research\log.txt"
 QReaderServicePort := 0
 QReaderServiceBaseURL := ""
 QReaderServiceExe := A_ScriptDir "\opencv_3rdparty-wechat_qrcode\dist\qreader_service\qreader_service.exe"
 Try CacheDirValue := RegRead("HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Google\Chrome", "DiskCacheDir")
 Try DirDelete(CacheDirValue, 1)
-global ROBOCOPY_EXE := "robocopy.exe"
-global ROBOCOPY_OPTIONS := "/W:20 /J /MT:4"
-; 超过 1 GiB 时触发 Robocopy
-global SIZE_THRESHOLD := 1024 * 1024 * 1024
-; 文件数量超过 50 时触发 Robocopy
-global FILE_COUNT_THRESHOLD := 50

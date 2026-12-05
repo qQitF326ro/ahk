@@ -29,18 +29,6 @@ a & t:: Send("^+{F5}")
 a & c:: Send("^+{F6}")
 a & e:: Send("^+{F7}")
 a & s:: Send("^+{F8}")
-;~Space & a::SaveJpgWithSuffix("01")
-;~Space & s::SaveJpgWithSuffix("02")
-;~Space & d::SaveJpgWithSuffix("03")
-;~Space & f::SaveJpgWithSuffix("04")
-;~Space & q::SaveJpgWithSuffix("05")
-;~Space & w::SaveJpgWithSuffix("06")
-;~Space & e::SaveJpgWithSuffix("07")
-;~Space & r::SaveJpgWithSuffix("08")
-;~Space & 1::SaveJpgWithSuffix("09")
-;~Space & 2::SaveJpgWithSuffix("10")
-;~Space & 3::SaveJpgWithSuffix("11")
-;~Space & 4::SaveJpgWithSuffix("12")
 MButton:: {
     MouseGetPos(&mx, &my)
     click "140, 45"
@@ -51,13 +39,6 @@ MButton:: {
     Click(mx, my, 0)
 }
 XButton2:: Send("^z")
-:*:ww:: {
-    Title := WinGetTitle()
-    If !InStr(Title, "*") {
-        KeyWait "w"
-        Send "^w"
-    }
-}
 !q:: LevelsSampleAtCursor(330, 180)
 ; !q:: LevelsSampleAtCursor(330, 156)
 !w:: LevelsSampleAtCursor(390, 180)
@@ -74,10 +55,8 @@ LevelsSampleAtCursor(x, y) {
     CoordMode("Mouse", "Screen")
     Click(originalX, originalY)
 }
-
 CapsLock::PhotoshopFillDialog("Wht ")
 Tab::PhotoshopFillDialog("CntA")
-
 
 !a::
 {
@@ -249,11 +228,11 @@ Esc:: {
     ControlSend "{F4}", , "ahk_class Photoshop"
     If WinWait("Adobe Photoshop ahk_class Photoshop", , 1) {
         sleep 20
-        WinMinimize
+        WinMinimize "ahk_class Photoshop"
         If WinExist("ahk_class XLMAIN") {
-            WinActivate
             sleep 200
             WinMinimize("ahk_class CabinetWClass")
+            WinActivate("ahk_class XLMAIN")
         }
     }
 }
@@ -293,79 +272,9 @@ SaveAndClose() {
     }
     If WinWaitActive("Adobe Photoshop ahk_class Photoshop", , 1) {
         Sleep(300)
-        WinMinimize
+        WinMinimize "ahk_class Photoshop"
     }
     Try ControlSend "{Enter}", , "ACDSee"
-}
-SaveJpgWithSuffix(suffix) {
-    ; =============================
-    ; 1. 获取 Photoshop 标题
-    ; =============================
-    psHwnd := WinGetID("A")
-    title := WinGetTitle(psHwnd)
-    ; =============================
-    ; 2. 提取前8位数字日期
-    ; =============================
-    if !RegExMatch(title, "^\D*(\d{8})", &m) {
-        MsgBox "未能从标题提取前8位日期:`n" title
-        return false
-    }
-    datePart := m[1]
-    newName := datePart suffix
-    ; =============================
-    ; 3. 触发另存为
-    ; =============================
-    Send "^+s"
-    if !WinWait("另存为 ahk_class #32770", , 3) {
-        return false
-    }
-    saveWin := WinGetID("另存为 ahk_class #32770")
-    ; =============================
-    ; 4. 修改文件名
-    ; =============================
-    editCtrl := "Edit1"
-    ControlSetText newName, editCtrl, saveWin
-    Sleep 100
-    ; =============================
-    ; 5. 循环确认文本是否写入成功
-    ; =============================
-    ok := false
-    Loop 20 {
-        currentText := ControlGetText(editCtrl, saveWin)
-        if (currentText = newName) {
-            ok := true
-            break
-        }
-        Sleep 50
-    }
-    if !ok {
-        MsgBox "文件名写入失败:`n目标: " newName "`n实际: " currentText
-        return false
-    }
-    ; =============================
-    ; 6. 点击 保存(&S)
-    ; =============================
-    ; ControlClick "Button12", saveWin
-    btnHwnd := ControlGetHwnd("Button12", saveWin)
-    PostMessage 0x201, 1, 0, btnHwnd ; WM_LBUTTONDOWN
-    PostMessage 0x202, 0, 0, btnHwnd ; WM_LBUTTONUP
-    ; =============================
-    ; 7. 等待 JPEG 选项
-    ; =============================
-    if !WinWait("JPEG 选项 ahk_class PSFloatC", , 2) {
-        return false
-    }
-    jpgWin := WinGetID("JPEG 选项 ahk_class PSFloatC")
-    ; ControlSetText "", editCtrl, jpgWin
-    EditPaste "12", editCtrl, jpgWin
-    ; =============================
-    ; 8. 点击 确定
-    ; =============================
-    ; ControlClick "Button4", jpgWin
-    jpgBtn := ControlGetHwnd("Button4", jpgWin)
-    PostMessage 0x201, 1, 0, jpgBtn
-    PostMessage 0x202, 0, 0, jpgBtn
-    return true
 }
 #HotIf WinActive("亮度/对比度 ahk_class PSFloatC")
 f:: Send("!a")

@@ -131,10 +131,10 @@ Run_ActRecorder() {
             }
             Run("D:\ABC\目录链接\初始化R盘目录.bat", "D:\ABC\目录链接", "Hide")
             Sleep 1000
-;            clash_pid := ProcessExist("clash-verge.exe")
-;            if !clash_pid {
-;                Run("D:\program\Clash Verge\clash-verge.exe")
-;            }
+            clash_pid := ProcessExist("clash-verge.exe")
+            if !clash_pid {
+                Run("D:\program\Clash Verge\clash-verge.exe")
+            }
             clew_pid := ProcessExist("clew.exe")
             if !clew_pid {
                 Run('*RunAs D:\program\clew-windows-x64\clew.exe --config D:\program\clew-windows-x64\clew.json --minimized', "D:\program\clew-windows-x64")
