@@ -12,6 +12,7 @@
 #Include 'includes\2_Timers_UCADinput.ahk'
 #Include 'includes\2_Timers_Datum_Android.ahk'
 #Include 'includes\3_Functions.ahk'
+#Include 'includes\codex-context-probe\CodexPromptPolisher.ahk'
 ; #Include 'mihomo\mihomo-control.ahk'
 ; ==========================================
 ; 自动执行段结束。以下引入热键  

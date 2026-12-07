@@ -1,0 +1,17 @@
+{
+  "name": "codex-context-probe",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "Context-aware prompt polisher for local Codex desktop conversations.",
+  "engines": {
+    "node": ">=22.5"
+  },
+  "scripts": {
+    "test": "node --test probe.test.mjs polisher.test.mjs deepseek.test.mjs"
+  },
+  "bin": {
+    "codex-context-probe": "./probe.mjs",
+    "codex-deepseek-worker": "./deepseek-worker.mjs"
+  }
+}
