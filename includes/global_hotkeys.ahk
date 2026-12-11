@@ -111,13 +111,9 @@ RestartScript(Permission) {
 }
 #e:: {
     DetectHiddenWindows 1
-    If WinActive("ahk_class CabinetWClass") {
-        Send "^t"
-        return
-    }
+    AlignExplorerByTaskbar()
     If WinExist("ahk_class CabinetWClass")
         WinActivate
-        
     else
         Run "::{20D04FE0-3AEA-1069-A2D8-08002B30309D}"
 }

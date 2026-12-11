@@ -828,3 +828,44 @@ Fallback_OCR(mode := 0) {
     FileAppend(clip "`r`n", QRResearchFilePath)
     return
 }
+AlignExplorerByTaskbar() {
+    ; 1. 查找目标文件资源管理器窗口，不存在则直接退出
+    explorerHwnd := WinExist("ahk_class CabinetWClass")
+    if !explorerHwnd {
+        Exit
+    }
+    CoordMode "Mouse", "Window"
+
+    ; 2. 固定目标窗口尺寸
+    targetWidth := 1106
+    targetHeight := 878
+
+    ; 3. 查找 Windows 任务栏窗口，不存在则退出
+    taskbarHwnd := WinExist("ahk_class Shell_TrayWnd")
+    if !taskbarHwnd {
+        Exit
+    }
+
+    ; 获取任务栏当前位置与尺寸（可能抛出 TargetError）
+    try {
+        WinGetPos(&taskbarX, &taskbarY, &taskbarWidth, &taskbarHeight, taskbarHwnd)
+    } catch {
+        Exit
+    }
+
+    ; 4. 动态计算目标窗口坐标
+    ; X 坐标：窗口右边缘与主显示器右边缘对齐
+    targetX := A_ScreenWidth - targetWidth
+    ; Y 坐标：窗口下边缘与任务栏上边缘（taskbarY）对齐
+    targetY := taskbarY - targetHeight
+
+    ; 5. 若窗口处于最小化或最大化状态，先恢复后再调整尺寸和位置
+    try {
+        if (WinGetMinMax(explorerHwnd) != 0) {
+            WinRestore(explorerHwnd)
+        }
+        WinMove(targetX, targetY, targetWidth, targetHeight, explorerHwnd)
+    } catch {
+        Exit
+    }
+}
